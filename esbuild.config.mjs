@@ -26,12 +26,12 @@ esbuild
       "@napi-rs/canvas",
       "@napi-rs/canvas-darwin-arm64",
     ],
+    jsx: "automatic",
     format: "cjs",
     target: "es2018",
     logLevel: "info",
     sourcemap: prod ? false : "inline",
     treeShaking: true,
     outfile: "main.js",
-    platform: "node",
   })
   .catch(() => process.exit(1));
