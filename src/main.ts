@@ -24,10 +24,10 @@ export default class CustomMtgPlugin extends Plugin {
         const cardData = crucible!.parseCard(source);
 
         if (cardData.artUrl) {
-          cardData.artUrl = await this.resolveArtUrl(cardData.artUrl, ctx.sourcePath);
+          cardData.artUrl = this.resolveArtUrl(cardData.artUrl, ctx.sourcePath);
         }
         if (cardData.linkedCard?.artUrl) {
-          cardData.linkedCard.artUrl = await this.resolveArtUrl(cardData.linkedCard.artUrl, ctx.sourcePath);
+          cardData.linkedCard.artUrl = this.resolveArtUrl(cardData.linkedCard.artUrl, ctx.sourcePath);
         }
 
         const rendered = await crucible!.renderCard(cardData);
@@ -56,7 +56,7 @@ export default class CustomMtgPlugin extends Plugin {
     });
   }
 
-  private async resolveArtUrl(artUrl: string, sourcePath: string): Promise<string> {
+  private resolveArtUrl(artUrl: string, sourcePath: string): string {
     const match = artUrl.match(/^!?\[\[(.+?)\]\]$/);
     if (!match) {
       return artUrl;
@@ -69,20 +69,7 @@ export default class CustomMtgPlugin extends Plugin {
       throw new Error(`Could not resolve image: ${linkPath}`);
     }
 
-    const arrayBuffer = await this.app.vault.readBinary(file);
-    const base64 = Buffer.from(new Uint8Array(arrayBuffer)).toString('base64');
-
-    const ext = file.extension.toLowerCase();
-    const mimeTypes: Record<string, string> = {
-      png: 'image/png',
-      jpg: 'image/jpeg',
-      jpeg: 'image/jpeg',
-      gif: 'image/gif',
-      webp: 'image/webp',
-      svg: 'image/svg+xml',
-    };
-    const mime = mimeTypes[ext] || 'image/png';
-
-    return `data:${mime};base64,${base64}`;
+    const vaultRoot = (this.app.vault.adapter as any).getBasePath();
+    return path.join(vaultRoot, file.path);
   }
 }
