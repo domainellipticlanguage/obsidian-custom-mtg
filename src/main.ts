@@ -37,7 +37,7 @@ export default class CustomMtgPlugin extends Plugin {
         const root = createRoot(container);
         root.render(
           React.createElement('div', {
-            style: { marginLeft: '140px', marginRight: '140px' },
+            style: { marginLeft: '80px' },
           },
             React.createElement(MtgCard, {
               card: displayData,

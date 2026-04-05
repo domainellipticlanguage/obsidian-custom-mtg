@@ -19,7 +19,7 @@
     "typescript": "^5.6.0"
   },
   "dependencies": {
-    "@domainellipticlanguage/mtg-crucible": "^0.2.14",
+    "@domainellipticlanguage/mtg-crucible": "^0.2.18",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   }
