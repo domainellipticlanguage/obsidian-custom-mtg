@@ -15,13 +15,18 @@ function loadCrucible(pluginDir: string) {
 
 export default class CustomMtgPlugin extends Plugin {
   async onload() {
-    this.registerMarkdownCodeBlockProcessor('mtg', async (source, el, ctx) => {
+    this.registerMarkdownCodeBlockProcessor('custom-mtg', async (source, el, ctx) => {
       try {
         const vaultRoot = (this.app.vault.adapter as any).getBasePath();
         const pluginDir = path.join(vaultRoot, this.app.vault.configDir, 'plugins', this.manifest.id);
         loadCrucible(pluginDir);
 
         const cardData = crucible!.parseCard(source);
+
+        const pluginTag = 'obsidian-custom-mtg';
+        cardData.designer = cardData.designer
+          ? `${cardData.designer} \u2022 ${pluginTag}`
+          : pluginTag;
 
         if (cardData.artUrl) {
           cardData.artUrl = this.resolveArtUrl(cardData.artUrl, ctx.sourcePath);
@@ -30,7 +35,7 @@ export default class CustomMtgPlugin extends Plugin {
           cardData.linkedCard.artUrl = this.resolveArtUrl(cardData.linkedCard.artUrl, ctx.sourcePath);
         }
 
-        const rendered = await crucible!.renderCard(cardData);
+        const rendered = await crucible!.renderCard(cardData, { quality: 'medium', format: 'jpeg', allowUnsafeArtUrls: true });
         const displayData = crucible!.toDisplayCard(rendered);
 
         const container = el.createDiv();
