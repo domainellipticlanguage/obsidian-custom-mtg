@@ -2,15 +2,15 @@ import { Plugin, TFile } from 'obsidian';
 import path from 'path';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { MtgCard } from '@domainellipticlanguage/mtg-crucible/react';
+import { MtgCard } from 'mtg-crucible/react';
 
 // Lazy-loaded: the main crucible entry requires @napi-rs/canvas (native)
-let crucible: typeof import('@domainellipticlanguage/mtg-crucible') | null = null;
+let crucible: typeof import('mtg-crucible') | null = null;
 
 function loadCrucible(pluginDir: string) {
   if (crucible) return;
   const modDir = path.join(pluginDir, 'node_modules');
-  crucible = require(path.join(modDir, '@domainellipticlanguage', 'mtg-crucible'));
+  crucible = require(path.join(modDir, 'mtg-crucible'));
 }
 
 export default class CustomMtgPlugin extends Plugin {
@@ -34,6 +34,7 @@ export default class CustomMtgPlugin extends Plugin {
         const displayData = crucible!.toDisplayCard(rendered);
 
         const container = el.createDiv();
+        container.addEventListener('contextmenu', (e) => e.stopPropagation());
         const root = createRoot(container);
         root.render(
           React.createElement('div', {
