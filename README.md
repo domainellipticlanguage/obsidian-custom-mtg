@@ -49,7 +49,7 @@ Supports most card types, including dual faced, etc. For a full list see [mtg-cr
 
 This plugin is not yet in the Obsidian community plugin directory. To install manually:
 
-1. Clone this repo into `<vault>/.obsidian/plugins/obsidian-custom-mtg`
+1. Clone this repo into `<vault>/.obsidian/plugins/custom-mtg`
 2. Run `npm install` and `npm run build` inside the plugin directory
 3. Enable "Custom MTG Cards" in Obsidian's Community Plugins settings
 

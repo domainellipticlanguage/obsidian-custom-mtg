@@ -35,7 +35,7 @@ export default class CustomMtgPlugin extends Plugin {
           cardData.linkedCard.artUrl = this.resolveArtUrl(cardData.linkedCard.artUrl, ctx.sourcePath);
         }
 
-        const rendered = await crucible!.renderCard(cardData, { quality: 'medium', format: 'png', allowUnsafeArtUrls: true });
+        const rendered = await crucible!.renderCard(cardData, { quality: 'medium', format: 'jpeg', allowUnsafeArtUrls: true });
         const displayData = crucible!.toDisplayCard(rendered);
 
         const container = el.createDiv();
