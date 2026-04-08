@@ -54,26 +54,35 @@ You can do custom frames by using custom frame styling, like
 - Type Line Color: White
 - PT Box Color: Black
 
+An example of using Frame Color to show Mardu colors instead of the standard gold frame:
 
+````
 ```custom-mtg
 Sundering of the Iron Throne {2}{R}{W}{B}
 Battle - Siege
+(As a Siege enters, choose an opponent to protect it. You and others can attack it. When it's defeated, exile it, then cast it transformed.)
 When Sundering of the Iron Throne enters, create a 1/1 white Human Soldier creature token with vigilance, a 1/1 red Goblin Warrior creature token with haste, and a 1/1 black Human Rogue creature token with deathtouch.
-Rarity: Rare
 Defense: 4
-Flavor Text: Three crowns, three armies, one throne. Only the iron remembered them all.
-Art URL: /Users/nathandunn/Projects/Cortex/mtg-cards/battle-front.png
+Rarity: Rare
+Art URL: ![[battle-front.png]]
+Frame Color: Red, White, and Black
 ----
-Korvash, the Throne Reclaimed
+Korvash of the Reclaimed Throne
 Legendary Creature — Human Noble
 Color Indicator: White, Black, and Red
 Vigilance, deathtouch, lifelink
 Whenever a creature you control deals combat damage to a player, that player loses 2 life and you gain 2 life.
 4/4
+Art URL: ![[battle-back.png]]
 Flavor Text: One survivor. One crown. One throne, welded back together with blood and iron.
-Art URL: /Users/nathandunn/Projects/Cortex/mtg-cards/battle-back.png
-
+Frame Color: Red, White, and Black
 ```
+````
+
+<img src="images/sundering-of-the-iron-throne.png" alt="Sundering of the Iron Throne" height="300">
+
+
+<img src="images/korvash-of-the-reclaimed-throne.png" alt="Korvash of the Reclaimed Throne" width="300">
 
 ## Installation
 
