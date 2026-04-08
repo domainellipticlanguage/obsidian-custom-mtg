@@ -45,6 +45,36 @@ The `Art URL:` field accepts:
 
 Supports most card types, including dual faced, etc. For a full list see [mtg-crucible documentation](https://www.npmjs.com/package/mtg-crucible).
 
+You can do custom frames by using custom frame styling, like
+
+- Frame Color: Red and Blue
+- Frame Effect: Nyx
+- Accent Color: Green
+- Name Line Color: Blue and Red
+- Type Line Color: White
+- PT Box Color: Black
+
+
+```custom-mtg
+Sundering of the Iron Throne {2}{R}{W}{B}
+Battle - Siege
+When Sundering of the Iron Throne enters, create a 1/1 white Human Soldier creature token with vigilance, a 1/1 red Goblin Warrior creature token with haste, and a 1/1 black Human Rogue creature token with deathtouch.
+Rarity: Rare
+Defense: 4
+Flavor Text: Three crowns, three armies, one throne. Only the iron remembered them all.
+Art URL: /Users/nathandunn/Projects/Cortex/mtg-cards/battle-front.png
+----
+Korvash, the Throne Reclaimed
+Legendary Creature — Human Noble
+Color Indicator: White, Black, and Red
+Vigilance, deathtouch, lifelink
+Whenever a creature you control deals combat damage to a player, that player loses 2 life and you gain 2 life.
+4/4
+Flavor Text: One survivor. One crown. One throne, welded back together with blood and iron.
+Art URL: /Users/nathandunn/Projects/Cortex/mtg-cards/battle-back.png
+
+```
+
 ## Installation
 
 This plugin is not yet in the Obsidian community plugin directory. To install manually:

@@ -20,7 +20,7 @@
     "typescript": "^5.6.0"
   },
   "dependencies": {
-    "mtg-crucible": "^0.2.23",
+    "mtg-crucible": "^0.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   }
