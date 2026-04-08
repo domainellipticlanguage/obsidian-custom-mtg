@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "minAppVersion": "0.15.0",
   "description": "Render custom Magic: The Gathering cards from text descriptions using mtg code blocks.",
-  "author": "Nathan Dunn",
+  "author": "DEL",
+  "authorUrl": "https://github.com/domainellipticlanguage/",
   "isDesktopOnly": true
 }
