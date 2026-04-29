@@ -3,7 +3,7 @@
   "name": "Custom MTG Cards",
   "version": "1.0.0",
   "minAppVersion": "0.15.0",
-  "description": "Render custom Magic: The Gathering cards from text descriptions using mtg code blocks.",
+  "description": "Design and render custom Magic: The Gathering (MTG) cards inside Obsidian notes from a Scryfall-style text spoiler. Supports custom art, dual-faced cards, planeswalkers, sagas, battles, and a configurable designer signature.",
   "author": "DEL",
   "authorUrl": "https://github.com/domainellipticlanguage/",
   "isDesktopOnly": true

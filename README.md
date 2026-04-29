@@ -1,6 +1,20 @@
-# obsidian-custom-mtg
+# Custom MTG Cards — an Obsidian plugin for designing Magic: The Gathering cards
 
-An Obsidian plugin for rendering custom Magic: The Gathering cards inside your notes, powered by [mtg-crucible](https://www.npmjs.com/package/mtg-crucible).
+**An Obsidian plugin for Magic: The Gathering players, designers, and homebrew set
+builders.** Write a card in a Scryfall-style text spoiler inside a fenced code block
+and the plugin renders it as a real-looking Magic card directly in your note. It
+solves the gap between sketching card ideas in plain text and seeing them as
+finished frames — without leaving your vault, opening an external editor, or
+exporting images by hand.
+
+Built on top of the [mtg-crucible](https://www.npmjs.com/package/mtg-crucible)
+card rendering library.
+
+> **Note:** this plugin depends on a native Rust binding (`@napi-rs/canvas`), so
+> it is not eligible for the official Obsidian community plugin directory and is
+> not installable via BRAT. See [Installation](#installation).
+
+<img src="images/obsidian-mirror-dagger-card.png" alt="A custom Magic: The Gathering card titled 'Obsidian Mirror Dagger', rendered inside an Obsidian note" width="300">
 
 ## Usage
 
@@ -22,8 +36,6 @@ Artist: Nano Banana 2
 
 The block is replaced with a rendered card when the note is viewed.
 
-<img src="images/obsidian-mirror-dagger-card.png" alt="Obsidian Mirror Dagger" width="300">
-
 ### Text Format
 
 The card definition uses a variant of the Scryfall text spoiler format. It supports additional metadata fields such as
@@ -31,7 +43,7 @@ The card definition uses a variant of the Scryfall text spoiler format. It suppo
 - `Flavor Text:`
 - `Art URL:` — image source for the art (see below)
 - `Artist:` — artist credit
-- `Designer:` — designer credit e.g. You
+- `Designer:` — designer credit e.g. you (see [Signature](#signature) for how this resolves)
 - `Rarity:` — `common`, `uncommon`, `rare`, or `mythic`
 
 ### Art URLs
@@ -40,6 +52,39 @@ The `Art URL:` field accepts:
 
 - **Regular image URLs** — `https://example.com/art.png`
 - **Obsidian image embeds** — `![[my-art.png]]` resolves to a file in your vault using Obsidian's standard linkpath resolution
+
+### Signature
+
+You can set a default designer credit ("signature") that gets stamped on every
+card you render, so you don't have to repeat it in each code block.
+
+Resolution order, highest priority first:
+
+1. `Designer:` field inside the card code block
+2. `signature:` key in the note's YAML frontmatter
+3. Global signature from the plugin's settings tab
+4. (none)
+
+Example — set it once for an entire note via frontmatter:
+
+```yaml
+---
+signature: Hass
+---
+```
+
+Or set it globally in **Settings → Community plugins → Custom MTG Cards → Signature**.
+
+### Right-click menu
+
+Right-clicking a rendered card opens a custom menu with:
+
+- **Download as PNG** — re-renders the card at high quality as a PNG file
+- **Copy Image (PNG)** — copies the PNG to your clipboard
+- **Copy Scryfall Text / Crucible Text / Scryfall JSON** — copies the structured card data
+
+The displayed image uses JPEG for fast in-note rendering; PNG is generated on
+demand when you actually need it.
 
 ### Complex Cards
 
@@ -86,11 +131,34 @@ Frame Color: Red, White, and Black
 
 ## Installation
 
-This plugin is not yet in the Obsidian community plugin directory. To install manually:
+This plugin is **not** in the Obsidian community plugin directory and **cannot**
+be installed via BRAT, because the underlying renderer ships a native Rust
+binding (`@napi-rs/canvas`) that the official distribution path doesn't allow.
 
-1. Clone this repo into `<vault>/.obsidian/plugins/custom-mtg`
-2. Run `npm install` and `npm run build` inside the plugin directory
-3. Enable "Custom MTG Cards" in Obsidian's Community Plugins settings
+You have to install it manually:
+
+1. Clone this repo into your vault's plugin folder:
+
+   ```bash
+   cd <your-vault>/.obsidian/plugins
+   git clone https://github.com/<your-fork>/obsidian-custom-mtg.git custom-mtg
+   ```
+
+   The directory name **must** match the `id` in `manifest.json` (`custom-mtg`).
+
+2. Build it. This step downloads the native Rust binding and bundles the plugin:
+
+   ```bash
+   cd custom-mtg
+   npm install
+   npm run build
+   ```
+
+3. In Obsidian, open **Settings → Community plugins**, make sure restricted mode
+   is off, then enable **Custom MTG Cards**.
+
+If you update the plugin later, re-run `npm install && npm run build` and reload
+Obsidian (Ctrl/Cmd+R).
 
 ## Development
 
@@ -100,7 +168,9 @@ npm run dev      # watch mode
 npm run build    # type-check + production build
 ```
 
-The plugin lazy-loads `mtg-crucible` from the plugin's own `node_modules` at runtime (it depends on `@napi-rs/canvas`, a native module that can't be bundled). React and the `MtgCard` component are bundled into `main.js`.
+The plugin lazy-loads `mtg-crucible` from the plugin's own `node_modules` at
+runtime (it depends on `@napi-rs/canvas`, a native module that can't be bundled).
+React and the `MtgCard` component are bundled into `main.js`.
 
 ## Acknowledgments
 
