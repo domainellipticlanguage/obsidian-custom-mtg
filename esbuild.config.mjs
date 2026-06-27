@@ -8,6 +8,13 @@ esbuild
   .build({
     entryPoints: ["src/main.ts"],
     bundle: true,
+    // Force esbuild to resolve mtg-crucible's `browser` export condition so we
+    // bundle its browser build (Image/OffscreenCanvas/fetch) and NEVER pull in
+    // the Node build's `@napi-rs/canvas` native addon. The bundle must work in
+    // the mobile WebView, which has no Node APIs. Verify with:
+    //   grep -E '@napi-rs|require\("(fs|dns|net)"\)|\.node' main.js  → no matches
+    platform: "browser",
+    conditions: ["browser"],
     external: [
       "obsidian",
       "electron",

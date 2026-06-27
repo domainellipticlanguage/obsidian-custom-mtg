@@ -1,8 +1,13 @@
 import { App, Notice, Plugin, PluginSettingTab, Setting, TFile } from 'obsidian';
-import path from 'path';
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import { MtgCard } from 'mtg-crucible/react';
+import {
+  parseCard,
+  renderCard,
+  toDisplayCard,
+  toBlob,
+  type CardData,
+  type MtgCardDisplayData,
+  type Rotation,
+} from 'mtg-crucible';
 
 interface CustomMtgSettings {
   signature: string;
@@ -12,13 +17,7 @@ const DEFAULT_SETTINGS: CustomMtgSettings = {
   signature: '',
 };
 
-let crucible: typeof import('mtg-crucible') | null = null;
-
-function loadCrucible(pluginDir: string) {
-  if (crucible) return;
-  const modDir = path.join(pluginDir, 'node_modules');
-  crucible = require(path.join(modDir, 'mtg-crucible'));
-}
+const PLUGIN_TAG = 'obsidian-custom-mtg';
 
 export default class CustomMtgPlugin extends Plugin {
   settings: CustomMtgSettings = { ...DEFAULT_SETTINGS };
@@ -29,52 +28,30 @@ export default class CustomMtgPlugin extends Plugin {
 
     this.registerMarkdownCodeBlockProcessor('custom-mtg', async (source, el, ctx) => {
       try {
-        const vaultRoot = (this.app.vault.adapter as any).getBasePath();
-        const pluginDir = path.join(vaultRoot, this.app.vault.configDir, 'plugins', this.manifest.id);
-        loadCrucible(pluginDir);
-
-        const cardData = crucible!.parseCard(source);
+        const cardData = parseCard(source);
 
         const explicitDesigner = cardData.designer;
         const noteSignature = this.getNoteSignature(ctx.sourcePath);
         const resolvedSignature = explicitDesigner || noteSignature || this.settings.signature || '';
+        cardData.designer = resolvedSignature ? `${resolvedSignature} • ${PLUGIN_TAG}` : PLUGIN_TAG;
 
-        const pluginTag = 'obsidian-custom-mtg';
-        cardData.designer = resolvedSignature
-          ? `${resolvedSignature} • ${pluginTag}`
-          : pluginTag;
-
+        // Resolve vault image embeds to raw bytes so rendering works on every
+        // platform (mobile has no filesystem paths). Remote URLs pass through.
         if (cardData.artUrl) {
-          cardData.artUrl = this.resolveArtUrl(cardData.artUrl, ctx.sourcePath);
+          cardData.artUrl = await this.resolveArt(cardData.artUrl, ctx.sourcePath);
         }
         if (cardData.linkedCard?.artUrl) {
-          cardData.linkedCard.artUrl = this.resolveArtUrl(cardData.linkedCard.artUrl, ctx.sourcePath);
+          cardData.linkedCard.artUrl = await this.resolveArt(cardData.linkedCard.artUrl, ctx.sourcePath);
         }
 
-        const rendered = await crucible!.renderCard(cardData, { quality: 'medium', format: 'jpeg', allowUnsafeArtUrls: true });
-        const displayData = crucible!.toDisplayCard(rendered);
+        const rendered = await renderCard(cardData, {
+          quality: 'medium',
+          format: 'jpeg',
+          allowUnsafeArtUrls: true,
+        });
+        const displayData = toDisplayCard(rendered);
 
-        const container = el.createDiv();
-        // Block the contextmenu event from reaching MtgCard's React handler AND
-        // from bubbling up to Obsidian. Capture phase + stopImmediatePropagation
-        // beats React's delegated bubble-phase listener attached at this same node.
-        container.addEventListener('contextmenu', (e) => {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          this.showCardMenu(e, cardData, displayData);
-        }, true);
-
-        const root = createRoot(container);
-        root.render(
-          React.createElement('div', {
-            style: { marginLeft: '80px' },
-          },
-            React.createElement(MtgCard, {
-              card: displayData,
-              style: { width: '300px' },
-            })
-          )
-        );
+        this.renderCardEl(el, cardData, displayData);
       } catch (err) {
         const errorEl = el.createEl('pre', {
           cls: 'mtg-card-error',
@@ -103,33 +80,116 @@ export default class CustomMtgPlugin extends Plugin {
     return typeof sig === 'string' && sig.trim() ? sig.trim() : undefined;
   }
 
-  private resolveArtUrl(artUrl: string, sourcePath: string): string {
+  /**
+   * Turn an `Art URL:` value into something the renderer can load. Obsidian
+   * embeds (`![[art.png]]` / `[[art.png]]`) are read from the vault as raw
+   * bytes — the renderer accepts a `Uint8Array` and decodes it via an in-memory
+   * Blob, which works on desktop and mobile alike. Anything else (an http(s)
+   * URL) is left untouched.
+   */
+  private async resolveArt(artUrl: CardData['artUrl'], sourcePath: string): Promise<CardData['artUrl']> {
+    if (typeof artUrl !== 'string') return artUrl;
+
     const match = artUrl.match(/^!?\[\[(.+?)\]\]$/);
-    if (!match) {
-      return artUrl;
-    }
+    if (!match) return artUrl;
 
     const linkPath = match[1];
     const file = this.app.metadataCache.getFirstLinkpathDest(linkPath, sourcePath);
-
     if (!file || !(file instanceof TFile)) {
       throw new Error(`Could not resolve image: ${linkPath}`);
     }
 
-    const vaultRoot = (this.app.vault.adapter as any).getBasePath();
-    return path.join(vaultRoot, file.path);
+    const bytes = await this.app.vault.readBinary(file);
+    return new Uint8Array(bytes);
   }
 
-  private async renderPng(cardData: any): Promise<{ frontUrl: string; backUrl?: string }> {
-    const rendered = await crucible!.renderCard(cardData, { quality: 'high', format: 'png', allowUnsafeArtUrls: true });
-    const front = `data:image/png;base64,${rendered.frontFace.toString('base64')}`;
-    const back = rendered.backFace ? `data:image/png;base64,${rendered.backFace.toString('base64')}` : undefined;
-    return { frontUrl: front, backUrl: back };
+  /**
+   * Build the in-note card display from ready-to-use data URLs. No React — just
+   * an `<img>` per face inside a 3D viewport. Multi-state cards (DFC flip,
+   * sideways battles/sagas/aftermath) advance through their rotations on click.
+   */
+  private renderCardEl(el: HTMLElement, cardData: CardData, card: MtgCardDisplayData) {
+    const rotations: Rotation[] = card.rotations?.length ? card.rotations : [{ x: 0, y: 0, z: 0 }];
+    const hasMultipleStates = rotations.length > 1;
+    let rotationIndex = 0;
+
+    const wrapper = el.createDiv({ cls: 'custom-mtg-wrapper' });
+    wrapper.style.marginLeft = '80px';
+
+    const root = wrapper.createDiv({ cls: 'mtg-card' });
+    Object.assign(root.style, { display: 'inline-block', position: 'relative', width: '300px' });
+
+    const viewport = root.createDiv({ cls: 'mtg-card-viewport' });
+    Object.assign(viewport.style, {
+      perspective: '1000px',
+      aspectRatio: '5 / 7',
+      cursor: hasMultipleStates ? 'pointer' : 'default',
+    } as Partial<CSSStyleDeclaration>);
+
+    const transform = viewport.createDiv({ cls: 'mtg-card-transform' });
+    Object.assign(transform.style, {
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      transformStyle: 'preserve-3d',
+      transition: 'transform 0.5s ease-in-out',
+    } as Partial<CSSStyleDeclaration>);
+
+    const faceStyle: Partial<CSSStyleDeclaration> = {
+      position: 'absolute',
+      width: '100%',
+      height: '100%',
+      borderRadius: '16px',
+      boxShadow: '0 0 0 1px #555',
+      backfaceVisibility: card.backFaceImageUrl ? 'hidden' : 'visible',
+    };
+
+    const front = transform.createEl('img', { cls: 'mtg-card-face mtg-card-front' });
+    front.src = card.frontFaceImageUrl;
+    front.alt = card.name;
+    front.draggable = false;
+    Object.assign(front.style, faceStyle);
+
+    if (card.backFaceImageUrl) {
+      const back = transform.createEl('img', { cls: 'mtg-card-face mtg-card-back' });
+      back.src = card.backFaceImageUrl;
+      back.alt = card.backFaceName ?? card.name;
+      back.draggable = false;
+      Object.assign(back.style, { ...faceStyle, transform: 'rotateY(180deg)' });
+    }
+
+    const applyRotation = () => {
+      const r = rotations[rotationIndex] ?? { x: 0, y: 0, z: 0 };
+      const parts: string[] = [];
+      if (r.x) parts.push(`rotateX(${r.x}deg)`);
+      if (r.y) parts.push(`rotateY(${r.y}deg)`);
+      if (r.z) parts.push(`rotateZ(${r.z}deg)`);
+      transform.style.transform = parts.join(' ') || 'none';
+    };
+    applyRotation();
+
+    if (hasMultipleStates) {
+      viewport.addEventListener('click', () => {
+        rotationIndex = (rotationIndex + 1) % rotations.length;
+        applyRotation();
+      });
+    }
+
+    // Custom right-click menu. Capture phase + stopImmediatePropagation so the
+    // event never bubbles up to Obsidian's own editor context menu.
+    root.addEventListener(
+      'contextmenu',
+      (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.showCardMenu(e, cardData, card);
+      },
+      true,
+    );
   }
 
-  private showCardMenu(e: MouseEvent, cardData: any, displayData: any) {
-    const existing = document.querySelector('.custom-mtg-menu');
-    if (existing) existing.remove();
+  private showCardMenu(e: MouseEvent, cardData: CardData, displayData: MtgCardDisplayData) {
+    document.querySelector('.custom-mtg-menu')?.remove();
 
     const menu = document.createElement('div');
     menu.className = 'custom-mtg-menu';
@@ -207,28 +267,38 @@ export default class CustomMtgPlugin extends Plugin {
     return s.replace(/[^a-z0-9]+/gi, '-').toLowerCase().replace(/^-+|-+$/g, '');
   }
 
-  private async downloadPng(cardData: any, displayData: any) {
-    const { frontUrl, backUrl } = await this.renderPng(cardData);
+  /** Re-render at high quality as PNG and return per-face object URLs. */
+  private async renderPng(cardData: CardData): Promise<{ front: string; back?: string }> {
+    const rendered = await renderCard(cardData, { quality: 'high', format: 'png', allowUnsafeArtUrls: true });
+    const front = URL.createObjectURL(toBlob(rendered.frontFace, 'png'));
+    const back = rendered.backFace ? URL.createObjectURL(toBlob(rendered.backFace, 'png')) : undefined;
+    return { front, back };
+  }
+
+  private async downloadPng(cardData: CardData, displayData: MtgCardDisplayData) {
+    const { front, back } = await this.renderPng(cardData);
     const isSingleImageMultiFace = !displayData.backFaceImageUrl && !!displayData.backFaceName;
     const frontName = isSingleImageMultiFace
       ? `${displayData.name}--${displayData.backFaceName}`
       : displayData.name;
-    this.triggerDownload(frontUrl, `${this.slugify(frontName)}.png`);
-    if (backUrl && displayData.backFaceName) {
-      this.triggerDownload(backUrl, `${this.slugify(displayData.backFaceName)}.png`);
+    this.triggerDownload(front, `${this.slugify(frontName)}.png`);
+    if (back && displayData.backFaceName) {
+      this.triggerDownload(back, `${this.slugify(displayData.backFaceName)}.png`);
     }
   }
 
-  private triggerDownload(dataUrl: string, filename: string) {
+  private triggerDownload(url: string, filename: string) {
     const a = document.createElement('a');
-    a.href = dataUrl;
+    a.href = url;
     a.download = filename;
     a.click();
+    // Revoke after the click has had a chance to start the download.
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
-  private async copyPng(cardData: any, displayData: any) {
-    const { frontUrl } = await this.renderPng(cardData);
-    const blob = await (await fetch(frontUrl)).blob();
+  private async copyPng(cardData: CardData, displayData: MtgCardDisplayData) {
+    const rendered = await renderCard(cardData, { quality: 'high', format: 'png', allowUnsafeArtUrls: true });
+    const blob = toBlob(rendered.frontFace, 'png');
     await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
     new Notice(`Copied ${displayData.name} (PNG)`);
   }

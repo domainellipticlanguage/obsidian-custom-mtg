@@ -10,9 +10,9 @@ exporting images by hand.
 Built on top of the [mtg-crucible](https://www.npmjs.com/package/mtg-crucible)
 card rendering library.
 
-> **Note:** this plugin depends on a native Rust binding (`@napi-rs/canvas`), so
-> it is not eligible for the official Obsidian community plugin directory and is
-> not installable via BRAT. See [Installation](#installation).
+Cards are rendered entirely client-side — in the browser/WebView, with no native
+binaries, no local server, and no Node.js APIs — so the plugin works on **desktop
+and mobile** alike.
 
 <img src="images/obsidian-mirror-dagger-card.png" alt="A custom Magic: The Gathering card titled 'Obsidian Mirror Dagger', rendered inside an Obsidian note" width="300">
 
@@ -129,36 +129,41 @@ Frame Color: Red, White, and Black
 
 <img src="images/korvash-of-the-reclaimed-throne.png" alt="Korvash of the Reclaimed Throne" width="300">
 
+## Network use
+
+Cards are rendered locally in your browser/WebView. To draw them, the renderer
+fetches a small number of static **frame, mana-symbol, set-symbol, and font
+assets** on demand from the public [jsDelivr](https://www.jsdelivr.com/) CDN:
+
+```
+https://cdn.jsdelivr.net/gh/domainellipticlanguage/mtg-crucible@<version>/assets/...
+```
+
+Only the few assets each card actually needs are requested, and the WebView's
+HTTP cache handles repeats. No card data, note content, or personal information
+is ever sent anywhere — the requests are plain `GET`s for static image and font
+files, pinned to the installed `mtg-crucible` version. An internet connection is
+required the first time a given asset is used.
+
+If you also reference remote art via an `Art URL:` (an `https://…` link), that
+image is fetched from wherever you point it, exactly as a normal `<img>` would.
+Art added as a vault embed (`![[art.png]]`) is read locally and never leaves your
+device.
+
 ## Installation
 
-This plugin is **not** in the Obsidian community plugin directory and **cannot**
-be installed via BRAT, because the underlying renderer ships a native Rust
-binding (`@napi-rs/canvas`) that the official distribution path doesn't allow.
+### From the Community Plugins directory
 
-You have to install it manually:
+Open **Settings → Community plugins → Browse**, search for **Custom MTG Cards**,
+install, and enable it. Works on desktop and mobile.
 
-1. Clone this repo into your vault's plugin folder:
+### Manual install
 
-   ```bash
-   cd <your-vault>/.obsidian/plugins
-   git clone https://github.com/<your-fork>/obsidian-custom-mtg.git custom-mtg
-   ```
-
-   The directory name **must** match the `id` in `manifest.json` (`custom-mtg`).
-
-2. Build it. This step downloads the native Rust binding and bundles the plugin:
-
-   ```bash
-   cd custom-mtg
-   npm install
-   npm run build
-   ```
-
+1. Download `main.js`, `manifest.json`, and `styles.css` from a release.
+2. Copy them into `<your-vault>/.obsidian/plugins/custom-mtg/` (the folder name
+   **must** match the `id` in `manifest.json`).
 3. In Obsidian, open **Settings → Community plugins**, make sure restricted mode
    is off, then enable **Custom MTG Cards**.
-
-If you update the plugin later, re-run `npm install && npm run build` and reload
-Obsidian (Ctrl/Cmd+R).
 
 ## Development
 
@@ -168,9 +173,9 @@ npm run dev      # watch mode
 npm run build    # type-check + production build
 ```
 
-The plugin lazy-loads `mtg-crucible` from the plugin's own `node_modules` at
-runtime (it depends on `@napi-rs/canvas`, a native module that can't be bundled).
-React and the `MtgCard` component are bundled into `main.js`.
+The renderer (`mtg-crucible`) is bundled into `main.js` using its **browser**
+build — no native modules, no Node.js APIs — so the same bundle runs on desktop
+and mobile. There is no separate runtime dependency to install into the vault.
 
 ## Acknowledgments
 
