@@ -46,7 +46,7 @@ export default class CustomMtgPlugin extends Plugin {
 
         const rendered = await renderCard(cardData, {
           quality: 'medium',
-          format: 'jpeg',
+          format: 'webp',
           allowUnsafeArtUrls: true,
         });
         const displayData = toDisplayCard(rendered);
@@ -267,9 +267,9 @@ export default class CustomMtgPlugin extends Plugin {
     return s.replace(/[^a-z0-9]+/gi, '-').toLowerCase().replace(/^-+|-+$/g, '');
   }
 
-  /** Re-render at high quality as PNG and return per-face object URLs. */
+  /** Re-render as PNG (for download/copy) and return per-face object URLs. */
   private async renderPng(cardData: CardData): Promise<{ front: string; back?: string }> {
-    const rendered = await renderCard(cardData, { quality: 'high', format: 'png', allowUnsafeArtUrls: true });
+    const rendered = await renderCard(cardData, { quality: 'medium', format: 'png', allowUnsafeArtUrls: true });
     const front = URL.createObjectURL(toBlob(rendered.frontFace, 'png'));
     const back = rendered.backFace ? URL.createObjectURL(toBlob(rendered.backFace, 'png')) : undefined;
     return { front, back };
@@ -297,7 +297,7 @@ export default class CustomMtgPlugin extends Plugin {
   }
 
   private async copyPng(cardData: CardData, displayData: MtgCardDisplayData) {
-    const rendered = await renderCard(cardData, { quality: 'high', format: 'png', allowUnsafeArtUrls: true });
+    const rendered = await renderCard(cardData, { quality: 'medium', format: 'png', allowUnsafeArtUrls: true });
     const blob = toBlob(rendered.frontFace, 'png');
     await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
     new Notice(`Copied ${displayData.name} (PNG)`);

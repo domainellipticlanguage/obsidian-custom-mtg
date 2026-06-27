@@ -79,12 +79,12 @@ Or set it globally in **Settings → Community plugins → Custom MTG Cards → 
 
 Right-clicking a rendered card opens a custom menu with:
 
-- **Download as PNG** — re-renders the card at high quality as a PNG file
+- **Download as PNG** — re-renders the card as a PNG file
 - **Copy Image (PNG)** — copies the PNG to your clipboard
 - **Copy Scryfall Text / Crucible Text / Scryfall JSON** — copies the structured card data
 
-The displayed image uses JPEG for fast in-note rendering; PNG is generated on
-demand when you actually need it.
+The displayed image uses WebP for fast, compact in-note rendering; PNG is
+generated on demand when you download or copy.
 
 ### Complex Cards
 
