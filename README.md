@@ -133,17 +133,17 @@ Frame Color: Red, White, and Black
 
 Cards are rendered locally in your browser/WebView. To draw them, the renderer
 fetches a small number of static **frame, mana-symbol, set-symbol, and font
-assets** on demand from the public [jsDelivr](https://www.jsdelivr.com/) CDN:
+assets** on demand from the `mtg-crucible` library's public asset CDN
+(Cloudflare Pages):
 
 ```
-https://cdn.jsdelivr.net/gh/domainellipticlanguage/mtg-crucible@<version>/assets/...
+https://mtg-crucible-assets-v<N>.pages.dev/...
 ```
 
 Only the few assets each card actually needs are requested, and the WebView's
 HTTP cache handles repeats. No card data, note content, or personal information
 is ever sent anywhere — the requests are plain `GET`s for static image and font
-files, pinned to the installed `mtg-crucible` version. An internet connection is
-required the first time a given asset is used.
+files. An internet connection is required the first time a given asset is used.
 
 If you also reference remote art via an `Art URL:` (an `https://…` link), that
 image is fetched from wherever you point it, exactly as a normal `<img>` would.
