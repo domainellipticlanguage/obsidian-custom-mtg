@@ -77,14 +77,17 @@ Or set it globally in **Settings → Community plugins → Custom MTG Cards → 
 
 ### Right-click menu
 
-Right-clicking a rendered card opens a custom menu with:
+Right-clicking a rendered card opens the menu provided by the `mtg-crucible`
+card component:
 
-- **Download as PNG** — re-renders the card as a PNG file
-- **Copy Image (PNG)** — copies the PNG to your clipboard
-- **Copy Scryfall Text / Crucible Text / Scryfall JSON** — copies the structured card data
+- **Download Image** — saves the rendered card image
+- **Copy Card Image** — copies the card image (as PNG) to your clipboard
+- **Copy Image URL** — copies the image data URL
+- **Copy Scryfall Text / Crucible Text** — copies the structured card text
+- **Copy Scryfall JSON / Card Data JSON** — copies the card data as Scryfall JSON
+- **Copy Crucible JSON** — copies the card data in `mtg-crucible`'s own format
 
-The displayed image uses WebP for fast, compact in-note rendering; PNG is
-generated on demand when you download or copy.
+Cards are displayed as compact WebP images for fast in-note rendering.
 
 ### Complex Cards
 
