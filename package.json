@@ -1,6 +1,6 @@
 {
   "name": "obsidian-custom-mtg",
-  "version": "1.0.0",
+  "version": "0.2.0",
   "description": "Obsidian plugin for rendering custom Magic: The Gathering cards",
   "main": "main.js",
   "scripts": {

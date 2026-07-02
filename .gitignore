@@ -1,5 +1,7 @@
 node_modules/
 main.js
-styles.css
 dist/
 *.js.map
+
+# Obsidian plugin runtime data (per-user settings)
+data.json

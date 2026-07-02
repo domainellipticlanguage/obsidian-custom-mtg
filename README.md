@@ -84,7 +84,7 @@ card component:
 - **Copy Card Image** — copies the card image (as PNG) to your clipboard
 - **Copy Image URL** — copies the image data URL
 - **Copy Scryfall Text / Crucible Text** — copies the structured card text
-- **Copy Scryfall JSON / Card Data JSON** — copies the card data as Scryfall JSON
+- **Copy Scryfall JSON** — copies the card data as Scryfall JSON
 - **Copy Crucible JSON** — copies the card data in `mtg-crucible`'s own format
 
 Cards are displayed as compact WebP images for fast in-note rendering.
@@ -155,7 +155,23 @@ device.
 
 ## Installation
 
-### From the Community Plugins directory
+> **Status:** this plugin is not yet in the official community plugin directory —
+> it's pending submission. Until it's accepted, install it with BRAT or manually
+> (both below).
+
+### Install via BRAT (recommended while in beta)
+
+[BRAT](https://github.com/TfTHacker/obsidian42-brat) ("Beta Reviewers Auto-update
+Tool") installs plugins straight from a GitHub repo and keeps them updated —
+handy before this plugin is in the official directory.
+
+1. Install and enable the **BRAT** plugin from the community directory.
+2. Run the command **BRAT: Add a beta plugin for testing**.
+3. Enter this repo URL: `https://github.com/domainellipticlanguage/obsidian-custom-mtg`
+4. BRAT downloads the latest release; enable **Custom MTG Cards** in
+   **Settings → Community plugins**. It works on desktop and mobile.
+
+### From the Community Plugins directory (once accepted)
 
 Open **Settings → Community plugins → Browse**, search for **Custom MTG Cards**,
 install, and enable it. Works on desktop and mobile.
@@ -179,6 +195,10 @@ npm run build    # type-check + production build
 The renderer (`mtg-crucible`) is bundled into `main.js` using its **browser**
 build — no native modules, no Node.js APIs — so the same bundle runs on desktop
 and mobile. There is no separate runtime dependency to install into the vault.
+
+## License
+
+Released under the [MIT License](LICENSE).
 
 ## Acknowledgments
 

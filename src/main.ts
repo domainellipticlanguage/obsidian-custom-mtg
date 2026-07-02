@@ -1,4 +1,4 @@
-import { App, Plugin, PluginSettingTab, Setting, TFile } from 'obsidian';
+import { App, MarkdownRenderChild, Plugin, PluginSettingTab, Setting, TFile } from 'obsidian';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { parseCard, renderCard, toDisplayCard, type CardData, type MtgCardDisplayData } from 'mtg-crucible';
@@ -46,28 +46,32 @@ export default class CustomMtgPlugin extends Plugin {
         });
         const displayData = toDisplayCard(rendered);
 
-        const root = createRoot(el.createDiv());
+        // Wrap the React root in a render child so Obsidian unmounts it when the
+        // block is re-rendered or the view closes (otherwise every re-render
+        // leaks a root).
+        const container = el.createDiv();
+        const root = createRoot(container);
+        const child = new MarkdownRenderChild(container);
+        child.register(() => root.unmount());
+        ctx.addChild(child);
         root.render(
-          React.createElement('div', { style: { marginLeft: '80px' } },
-            React.createElement(MtgCard, {
-              card: displayData,
-              style: { width: '300px' },
-              // The built-in "Card Data JSON" item is a mislabeled duplicate of
-              // Scryfall JSON, so drop it and append a real crucible-format
-              // export instead.
-              hideMenuItems: ['copy-card-json'],
-              extraMenuItems: [
-                { label: 'Copy Crucible JSON', action: () => this.copyCrucibleJson(displayData) },
-              ],
-            }),
-          ),
+          React.createElement(MtgCard, {
+            card: displayData,
+            className: 'custom-mtg-card',
+            // The built-in "Card Data JSON" item is a mislabeled duplicate of
+            // Scryfall JSON, so drop it and append a real crucible-format
+            // export instead.
+            hideMenuItems: ['copy-card-json'],
+            extraMenuItems: [
+              { label: 'Copy Crucible JSON', action: () => this.copyCrucibleJson(displayData) },
+            ],
+          }),
         );
       } catch (err) {
-        const errorEl = el.createEl('pre', {
+        el.createEl('pre', {
           cls: 'mtg-card-error',
           text: `Error rendering card: ${err instanceof Error ? err.message : String(err)}`,
         });
-        errorEl.style.color = 'red';
         console.error('[mtg] error:', err);
       }
     });

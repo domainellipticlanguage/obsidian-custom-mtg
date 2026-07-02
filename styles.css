@@ -1,0 +1,10 @@
+/* Rendered card: fixed display width, indented to match note layout. */
+.mtg-card.custom-mtg-card {
+  width: 300px;
+  margin-left: 80px;
+}
+
+/* Fallback shown when a card fails to render. */
+.mtg-card-error {
+  color: var(--text-error);
+}
