@@ -5,3 +5,4 @@ dist/
 
 # Obsidian plugin runtime data (per-user settings)
 data.json
+.env
