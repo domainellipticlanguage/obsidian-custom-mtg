@@ -4,6 +4,21 @@
   margin-left: 80px;
 }
 
+/* On mobile the indent just wastes narrow screen space — drop it. */
+.is-mobile .mtg-card.custom-mtg-card {
+  margin-left: 0;
+}
+
+/*
+ * Let taps/clicks pass through the face images to the card container. On mobile
+ * the WebView otherwise hijacks an image tap to open its own fullscreen viewer,
+ * which stretches and distorts the card. Rotation and the context menu are
+ * bound to the container, not the image, so nothing is lost.
+ */
+.mtg-card.custom-mtg-card .mtg-card-face {
+  pointer-events: none;
+}
+
 /* Fallback shown when a card fails to render. */
 .mtg-card-error {
   color: var(--text-error);

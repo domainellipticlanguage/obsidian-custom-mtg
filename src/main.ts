@@ -58,10 +58,10 @@ export default class CustomMtgPlugin extends Plugin {
           React.createElement(MtgCard, {
             card: displayData,
             className: 'custom-mtg-card',
-            // The built-in "Card Data JSON" item is a mislabeled duplicate of
-            // Scryfall JSON, so drop it and append a real crucible-format
-            // export instead.
-            hideMenuItems: ['copy-card-json'],
+            // Drop two built-in items: "Card Data JSON" (a mislabeled duplicate
+            // of Scryfall JSON — we append a real crucible-format export below)
+            // and "Copy Card Image". Everything else stays.
+            hideMenuItems: ['copy-card-json', 'copy-image'],
             extraMenuItems: [
               { label: 'Copy Crucible JSON', action: () => this.copyCrucibleJson(displayData) },
             ],
